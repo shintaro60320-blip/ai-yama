@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>AI仙人の山</title>
+<meta property="og:title" content="AI仙人の山">
+<meta property="og:image" content="https://shintaro60320-blip.github.io/ai-yama/og.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1030;color:#f3e6c4;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.8}p{padding:24px;max-width:24em}</style>
+</head><body><p id="m">山を開いています。</p>
+<script>
+(async()=>{
+  const m=document.getElementById('m');
+  try{
+    const h=location.hash.slice(1);
+    if(!h){m.textContent='このページは、もらったリンクから開いてください。リンクの後ろが切れていると開きません。';return}
+    const k=Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const r=await fetch('yama.bin',{cache:'no-cache'});
+    if(!r.ok)throw 0;
+    const b=new Uint8Array(await r.arrayBuffer());
+    const key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);
+    const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+    const t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open();document.write(t);document.close();
+  }catch(e){m.textContent='開けませんでした。リンクが途中で切れていないか確かめて、もう一度開いてください。'}
+})();
+</script></body></html>
